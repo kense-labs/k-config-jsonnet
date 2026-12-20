@@ -1,7 +1,7 @@
 namespace config_jsonnet;
 
 import std;
-import .internal.core;
+import .internal.config_jsonnet_core;
 
 struct Binding {
     name: u8[..31] = "",
@@ -50,11 +50,11 @@ fn get_field(res: EvalResult&, name: const u8[:]) -> i64, bool {
 }
 
 fn eval_atom(res: EvalResult&, tok: const u8[:]) -> i64, i64 {
-    let t = core::trim_slice(tok);
+    let t = config_jsonnet_core::trim_slice(tok);
     if t.len == 0 {
         return 0, 1;
     }
-    let num, is_num = core::parse_i64_strict(t);
+    let num, is_num = config_jsonnet_core::parse_i64_strict(t);
     if is_num {
         return num, 0;
     }
@@ -66,8 +66,8 @@ fn eval_atom(res: EvalResult&, tok: const u8[:]) -> i64, i64 {
 }
 
 fn eval_expr(res: EvalResult&, expr: const u8[:]) -> i64, i64 {
-    let e = core::trim_slice(expr);
-    let op_pos, op = core::find_op(e);
+    let e = config_jsonnet_core::trim_slice(expr);
+    let op_pos, op = config_jsonnet_core::find_op(e);
     if op_pos < 0 {
         return eval_atom(res, e);
     }
@@ -90,7 +90,7 @@ fn eval_expr(res: EvalResult&, expr: const u8[:]) -> i64, i64 {
 
 fn evaluate_template(out: EvalResult&, src: const u8[:]) -> i64 {
     var next = EvalResult { .. };
-    var rest = core::trim_slice(src);
+    var rest = config_jsonnet_core::trim_slice(src);
     while starts_with(rest, "local ") {
         let stmt, after, ok = split_once(rest[6..], ';');
         if !ok {
@@ -100,7 +100,7 @@ fn evaluate_template(out: EvalResult&, src: const u8[:]) -> i64 {
         if !ok_eq {
             return 1;
         }
-        let k = core::trim_slice(k_raw);
+        let k = config_jsonnet_core::trim_slice(k_raw);
         if k.len == 0 || k.len > 31 || next.local_count >= 16 {
             return 4;
         }
@@ -110,15 +110,15 @@ fn evaluate_template(out: EvalResult&, src: const u8[:]) -> i64 {
         }
         next.locals[next.local_count] = Binding { name: k, val: val };
         next.local_count += 1;
-        rest = core::trim_slice(after);
+        rest = config_jsonnet_core::trim_slice(after);
     }
     if rest.len < 2 || rest[0] != 123 || rest[rest.len - 1] != 125 {
         return 3;
     }
-    let body = core::trim_slice(rest[1..rest.len - 1]);
+    let body = config_jsonnet_core::trim_slice(rest[1..rest.len - 1]);
     if body.len > 0 {
         for item in split(body, ',') {
-            let trimmed = core::trim_slice(item);
+            let trimmed = config_jsonnet_core::trim_slice(item);
             if trimmed.len == 0 {
                 continue;
             }
@@ -126,7 +126,7 @@ fn evaluate_template(out: EvalResult&, src: const u8[:]) -> i64 {
             if !ok_c {
                 return 1;
             }
-            let fk = core::trim_slice(fk_raw);
+            let fk = config_jsonnet_core::trim_slice(fk_raw);
             if fk.len == 0 || fk.len > 31 || next.field_count >= 16 {
                 return 4;
             }

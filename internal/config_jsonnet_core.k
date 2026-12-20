@@ -1,4 +1,4 @@
-namespace core;
+namespace config_jsonnet_core;
 
 import std;
 
