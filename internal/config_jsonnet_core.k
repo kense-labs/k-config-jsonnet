@@ -27,9 +27,6 @@ fn trim_slice(s: const u8[:]) -> const u8[:] {
 }
 
 fn parse_i64_strict(s: const u8[:]) -> i64, bool {
-    if s.len == 0 {
-        return 0, false;
-    }
     var i: i64 = 0;
     var neg = false;
     if s[0] == 45 {
