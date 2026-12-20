@@ -1,6 +1,6 @@
 # k-config-jsonnet
 
-K0215 · 模板求值 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0215 · 模板求值 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 受限 Jsonnet 模板求值，支持 local 变量绑定、整数算术 (+/-/*) 与对象字段求值，拒绝未定义变量与除零/语法错误。
 
@@ -11,7 +11,7 @@ K0215 · 模板求值 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import config_jsonnet;`：
 
 ```sh
-k add kense-labs/k-config-jsonnet --version "^0.1.0"
+k add kense-labs/k-config-jsonnet --version "^0.1.1"
 k lock
 k audit
 ```
