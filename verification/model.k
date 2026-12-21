@@ -30,7 +30,12 @@ fn main() {
                     let rc = config_jsonnet::evaluate_template(res, src[..]);
                     let actual = rc == 0;
                     let got, found = config_jsonnet::get_field(res, "out");
-                    let post = if expected { found && got == want } else { !found && rc != 0 };
+                    let lv, lok = config_jsonnet::get_local(res, "x");
+                    let post = if expected {
+                        found && got == want && config_jsonnet::has_field(res, "out") && config_jsonnet::get_field_or(res, "out", -999) == want && lok && lv == a
+                    } else {
+                        !found && rc != 0
+                    };
                     law(idx, expected, actual, post);
                     idx += 1;
                 }

@@ -40,13 +40,39 @@ inline fn lookup_local(res: EvalResult&, name: const u8[:]) -> i64 {
     return -1;
 }
 
+inline fn get_local(res: EvalResult&, name: const u8[:]) -> i64, bool {
+    let idx = lookup_local(res, name);
+    if idx < 0 {
+        return 0, false;
+    }
+    return res.locals[(idx) & 15].val, true;
+}
+
 inline fn get_field(res: EvalResult&, name: const u8[:]) -> i64, bool {
     for i in res.field_count {
         if res.fields[(i) & 15].name[..] == name {
-            return res.fields[i].val, true;
+            return res.fields[(i) & 15].val, true;
         }
     }
     return 0, false;
+}
+
+inline fn has_field(res: EvalResult&, name: const u8[:]) -> bool {
+    for i in res.field_count {
+        if res.fields[(i) & 15].name[..] == name {
+            return true;
+        }
+    }
+    return false;
+}
+
+inline fn get_field_or(res: EvalResult&, name: const u8[:], fallback: i64) -> i64 {
+    for i in res.field_count {
+        if res.fields[(i) & 15].name[..] == name {
+            return res.fields[(i) & 15].val;
+        }
+    }
+    return fallback;
 }
 
 inline fn eval_atom(res: EvalResult&, tok: const u8[:]) -> i64, i64 {
@@ -138,6 +164,13 @@ fn evaluate_template(out: EvalResult&, src: const u8[:]) -> i64 {
             next.field_count += 1;
         }
     }
-    out = next;
+    for i in next.local_count {
+        out.locals[(i) & 15] = next.locals[(i) & 15];
+    }
+    out.local_count = next.local_count;
+    for i in next.field_count {
+        out.fields[(i) & 15] = next.fields[(i) & 15];
+    }
+    out.field_count = next.field_count;
     return 0;
 }

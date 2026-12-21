@@ -8,6 +8,11 @@ fn main() {
     let port, ok_p = config_jsonnet::get_field(res, "port");
     let workers, ok_w = config_jsonnet::get_field(res, "workers");
     assert(ok_p && port == 8080 && ok_w && workers == 8);
+    assert(config_jsonnet::has_field(res, "port") && !config_jsonnet::has_field(res, "none"));
+    assert(config_jsonnet::get_field_or(res, "port", 0) == 8080 && config_jsonnet::get_field_or(res, "none", 99) == 99);
+    let lv, lok = config_jsonnet::get_local(res, "base");
+    let _, lm = config_jsonnet::get_local(res, "nope");
+    assert(lok && lv == 8000 && !lm);
 
     // Undefined variable rejected cleanly
     let rc_u = config_jsonnet::evaluate_template(res, "{ port: missing + 1 }");

@@ -3,7 +3,11 @@
 建议导入名为 `config_jsonnet`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-evaluate_template(input, options) -> Result
+evaluate_template(out, src) -> i64
+get_field(res, name) -> (i64, bool)
+has_field(res, name) -> bool
+get_field_or(res, name, fallback) -> i64
+get_local(res, name) -> (i64, bool)
 jsonnet_diagnostic(error) -> Diagnostic
 ```
 

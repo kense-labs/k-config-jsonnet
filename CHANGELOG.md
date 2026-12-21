@@ -2,6 +2,14 @@
 
 All notable changes to `k-config-jsonnet` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- `has_field`, `get_field_or`, and `get_local` for inspecting evaluated fields and locals.
+
+### Changed
+- Copied only populated locals and fields on commit in `evaluate_template`.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification

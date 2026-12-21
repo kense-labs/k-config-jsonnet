@@ -21,7 +21,7 @@ English | [简体中文](README.zh-CN.md)
 Install via the K package manager (`k >= 0.8.5`) with SemVer range resolution:
 
 ```sh
-k add kense-labs/k-config-jsonnet --version "^0.1.3"
+k add kense-labs/k-config-jsonnet --version "^0.2.0"
 k lock
 k audit
 ```
