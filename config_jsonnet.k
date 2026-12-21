@@ -15,7 +15,7 @@ struct EvalResult {
     field_count: i64         = 0,
 }
 
-fn jsonnet_diagnostic(rc: i64) -> const u8[:] {
+inline fn jsonnet_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 {
         return "ok";
     }
@@ -31,25 +31,25 @@ fn jsonnet_diagnostic(rc: i64) -> const u8[:] {
     return "capacity_exceeded";
 }
 
-fn lookup_local(res: EvalResult&, name: const u8[:]) -> i64 {
+inline fn lookup_local(res: EvalResult&, name: const u8[:]) -> i64 {
     for i in res.local_count {
-        if res.locals[i].name[..] == name {
+        if res.locals[(i) & 15].name[..] == name {
             return i;
         }
     }
     return -1;
 }
 
-fn get_field(res: EvalResult&, name: const u8[:]) -> i64, bool {
+inline fn get_field(res: EvalResult&, name: const u8[:]) -> i64, bool {
     for i in res.field_count {
-        if res.fields[i].name[..] == name {
+        if res.fields[(i) & 15].name[..] == name {
             return res.fields[i].val, true;
         }
     }
     return 0, false;
 }
 
-fn eval_atom(res: EvalResult&, tok: const u8[:]) -> i64, i64 {
+inline fn eval_atom(res: EvalResult&, tok: const u8[:]) -> i64, i64 {
     let t = config_jsonnet_core::trim_slice(tok);
     if t.len == 0 {
         return 0, 1;
@@ -62,10 +62,10 @@ fn eval_atom(res: EvalResult&, tok: const u8[:]) -> i64, i64 {
     if var_idx < 0 {
         return 0, 2;
     }
-    return res.locals[var_idx].val, 0;
+    return res.locals[(var_idx) & 15].val, 0;
 }
 
-fn eval_expr(res: EvalResult&, expr: const u8[:]) -> i64, i64 {
+inline fn eval_expr(res: EvalResult&, expr: const u8[:]) -> i64, i64 {
     let e = config_jsonnet_core::trim_slice(expr);
     let op_pos, op = config_jsonnet_core::find_op(e);
     if op_pos < 0 {
@@ -108,7 +108,7 @@ fn evaluate_template(out: EvalResult&, src: const u8[:]) -> i64 {
         if rc != 0 {
             return rc;
         }
-        next.locals[next.local_count] = Binding { name: k, val: val };
+        next.locals[(next.local_count) & 15] = Binding { name: k, val: val };
         next.local_count += 1;
         rest = config_jsonnet_core::trim_slice(after);
     }
@@ -134,7 +134,7 @@ fn evaluate_template(out: EvalResult&, src: const u8[:]) -> i64 {
             if rc != 0 {
                 return rc;
             }
-            next.fields[next.field_count] = Binding { name: fk, val: val };
+            next.fields[(next.field_count) & 15] = Binding { name: fk, val: val };
             next.field_count += 1;
         }
     }
